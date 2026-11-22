@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RD Agent Helper</title>
-<link rel="stylesheet" href="styles-v7.css?v=12">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#183e78">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RD Helper">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles-v7.css?v=13">
 </head>
 <body>
 <div class="container">
@@ -12,6 +18,7 @@
     <h1 data-i18n="appTitle">RD Agent Helper</h1>
     <p data-i18n="tagline">For India Post RD agents - track client RD accounts, prepare schedules, share on WhatsApp.</p>
     </div>
+    <button class="btn btn-small" id="installBtn" type="button" hidden style="flex:none;">⤓ Install app</button>
   </header>
 
   <!-- Login (only shown when cloud backend is configured) -->
@@ -202,7 +209,19 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app-v7.js?v=12"></script>
-<script src="ui.js?v=12"></script>
+<script src="app-v7.js?v=13"></script>
+<script src="ui.js?v=13"></script>
+<script>
+(function(){
+  var deferred=null,btn=document.getElementById('installBtn');
+  if(!btn)return;
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.hidden=false;});
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null;btn.hidden=true;});}
+  });
+  window.addEventListener('appinstalled',function(){btn.hidden=true;});
+})();
+</script>
 </body>
 </html>
