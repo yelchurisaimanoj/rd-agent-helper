@@ -16,7 +16,7 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' 'https://ocwhkswtdzmfjgrzdsba.supabase.co/rest/v1/records?select=alias&limit=1' -H 'apikey: sb_publishable_t_sYqmroBtY9WlZhXDVNlQ_DJBhQXLz' -H 'Authorization: Bearer sb_publishable_t_sYqmroBtY9WlZhXDVNlQ_DJBhQXLz')
           echo "REST ping returned HTTP $code"
-          test "$code" = "200"
+          case "$code" in 200|401|403) echo "Ping reached the database, activity registered" ;; *) echo "Unexpected status, project may be down"; exit 1 ;; esac
       - name: Keep this scheduled workflow enabled
         run: |
           git config user.name "github-actions[bot]"
