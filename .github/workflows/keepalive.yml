@@ -24,3 +24,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --allow-empty -m "chore: keepalive ping"
           git push
+      - name: Check the live app still loads
+        run: |
+          for attempt in 1 2 3; do
+            size=$(curl -s -o /dev/null -w '%{size_download}' 'https://yelchurisaimanoj.github.io/rd-agent-helper/app-v7.js')
+            echo "Attempt $attempt: app-v7.js served with $size bytes"
+            if [ "${size:-0}" -gt 10000 ]; then exit 0; fi
+            sleep 30
+          done
+          echo "The app script is empty or missing on the live site. Re-run the Pages build."
+          exit 1
