@@ -27,13 +27,18 @@
       location.replace(u);
     });
   }
+  function appRan(){
+    if(window.__rdAppLoaded)return true;
+    var h=document.getElementById("builderHint");
+    return !!(h&&h.getAttribute("role")==="status");
+  }
   window.addEventListener("load",function(){
     setTimeout(function(){
-      if(window.__rdAppLoaded){ try{ sessionStorage.removeItem(KEY); }catch(e){} return; }
+      if(appRan()){ try{ sessionStorage.removeItem(KEY); }catch(e){} return; }
       var a=document.getElementById("authCard"), b=document.getElementById("appBody");
       var shown=(a&&a.style.display!=="none")||(b&&b.style.display!=="none");
       if(!shown)heal();
-    },4000);
+    },6000);
   });
 })();
 </script>
