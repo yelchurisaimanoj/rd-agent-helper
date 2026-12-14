@@ -10,7 +10,34 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RD Helper">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles-v7.css?v=13">
+<link rel="stylesheet" href="styles-v7.css?v=14">
+<script>
+/* Self-heal: if the app script never ran (e.g. the host served an empty app file)
+   clear the cached app shell once and reload, so an install can't stay stuck blank. */
+(function(){
+  var KEY="rd-selfheal";
+  function heal(){
+    try{ if(sessionStorage.getItem(KEY))return; sessionStorage.setItem(KEY,"1"); }catch(e){ return; }
+    var jobs=[];
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));})); }catch(e){}
+    try{ if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})); }catch(e){}
+    Promise.all(jobs).catch(function(){}).then(function(){
+      var u=location.href.replace(/([?&])fresh=\d+&?/,"$1").replace(/[?&]$/,"");
+      u+=(u.indexOf("?")<0?"?":"&")+"fresh="+Date.now();
+      location.replace(u);
+    });
+  }
+  window.addEventListener("load",function(){
+    setTimeout(function(){
+      if(window.__rdAppLoaded){ try{ sessionStorage.removeItem(KEY); }catch(e){} return; }
+      var a=document.getElementById("authCard"), b=document.getElementById("appBody");
+      var shown=(a&&a.style.display!=="none")||(b&&b.style.display!=="none");
+      if(!shown)heal();
+    },4000);
+  });
+})();
+</script>
+
 </head>
 <body>
 <div class="container">
@@ -209,8 +236,8 @@
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app-v7.js?v=13"></script>
-<script src="ui.js?v=13"></script>
+<script src="app-v7.js?v=14"></script>
+<script src="ui.js?v=14"></script>
 <script>
 (function(){
   var deferred=null,btn=document.getElementById('installBtn');
