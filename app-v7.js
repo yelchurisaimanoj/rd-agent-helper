@@ -736,3 +736,5 @@ async function init() {
 }
 init();
 })();
+
+// rebuild trigger 2026-12-14
